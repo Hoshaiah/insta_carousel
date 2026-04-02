@@ -6,6 +6,13 @@ class Slide < ApplicationRecord
 
   def public_image_url
     return unless image.attached?
-    Rails.application.routes.url_helpers.rails_blob_url(image, host: ENV.fetch("APP_HOST", "localhost:3000"))
+
+    if image.service.is_a?(ActiveStorage::Service::S3Service)
+      bucket = ENV.fetch("AWS_BUCKET")
+      region = ENV.fetch("AWS_REGION", "us-east-1")
+      "https://s3.#{region}.amazonaws.com/#{bucket}/#{image.key}"
+    else
+      Rails.application.routes.url_helpers.rails_blob_url(image, host: ENV.fetch("APP_HOST", "localhost:3000"))
+    end
   end
 end

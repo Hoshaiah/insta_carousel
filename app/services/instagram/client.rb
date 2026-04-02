@@ -13,6 +13,7 @@ module Instagram
         "#{BASE_URL}/#{@account_id}/media",
         body: {
           image_url: image_url,
+          media_type: "IMAGE",
           is_carousel_item: true,
           access_token: @access_token
         }

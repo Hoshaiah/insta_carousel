@@ -6,7 +6,7 @@
 :scheduler:
   :schedule:
     publish_scheduled_posts:
-      every: "5m"
+      every: "1m"
       class: PublishScheduledPostsJob
       queue: default
       description: "Check and publish scheduled posts"

@@ -16,6 +16,7 @@ module Api
       def create
         post = Post.new(create_params)
         if post.scheduled_at.present?
+          post.scheduled_at = parse_in_app_timezone(post.scheduled_at)
           post.status = :scheduled
         else
           post.status = :draft
@@ -48,7 +49,7 @@ module Api
       end
 
       def schedule
-        scheduled_at = Time.zone.parse(params[:scheduled_at].to_s)
+        scheduled_at = parse_in_app_timezone(params[:scheduled_at].to_s)
 
         if scheduled_at.nil? || scheduled_at < Time.current
           render json: { error: "Scheduled time must be in the future." }, status: :unprocessable_entity
@@ -85,6 +86,11 @@ module Api
 
       def post_params
         params.require(:post).permit(:title, :caption, :hashtags)
+      end
+
+      def parse_in_app_timezone(value)
+        tz = ActiveSupport::TimeZone[AppSetting.instance.timezone] || Time.zone
+        tz.parse(value.to_s)
       end
 
       def serialize_post(post)
