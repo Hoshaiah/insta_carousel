@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "insta-carousel": {
+      "command": "docker",
+      "args": ["compose", "exec", "-T", "mcp", "python", "server.py"],
+      "cwd": "/Users/hoshaiahdomingo/Desktop/Code/startups/insta_carousel"
+    }
+  }
+}

@@ -59,6 +59,16 @@ services:
       redis:
         condition: service_healthy
 
+  mcp:
+    build: ./mcp-server
+    volumes:
+      - .:/rails
+    depends_on:
+      - web
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+
 volumes:
   postgres_data:
   redis_data:

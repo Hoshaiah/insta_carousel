@@ -370,6 +370,11 @@ function PostDetailPanel({ postId, onClose, onUpdate }: { postId: number; onClos
                 ) : (
                   <p className="text-sm text-sky-400/80">{post.hashtags || 'No hashtags'}</p>
                 )}
+                {post.scheduled_at && (
+                  <p className="text-xs text-zinc-500 mt-2">
+                    Scheduled: {format(new Date(post.scheduled_at), 'MMM d, yyyy · h:mm a')}
+                  </p>
+                )}
               </div>
 
               {/* Metrics */}
