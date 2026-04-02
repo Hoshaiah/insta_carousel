@@ -1,0 +1,24 @@
+:concurrency: 5
+:queues:
+  - default
+  - mailers
+
+:scheduler:
+  :schedule:
+    publish_scheduled_posts:
+      every: "5m"
+      class: PublishScheduledPostsJob
+      queue: default
+      description: "Check and publish scheduled posts"
+
+    token_refresh:
+      cron: "0 3 * * *"
+      class: TokenRefreshJob
+      queue: default
+      description: "Refresh expiring OAuth tokens daily at 3 AM"
+
+    fetch_metrics:
+      every: "1h"
+      class: FetchMetricsJob
+      queue: default
+      description: "Fetch Instagram insights for recently published posts"
