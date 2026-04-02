@@ -50,12 +50,12 @@ module Api
         redirect_uri = "#{ENV.fetch('APP_HOST', 'http://localhost:3000')}/auth/facebook/callback"
         token_data = service.exchange_code(params[:code], redirect_uri: redirect_uri)
         access_token = token_data["access_token"]
-        expires_in = token_data["expires_in"].to_i
 
         discovery = service.discover_accounts(access_token)
 
         accounts = discovery[:accounts].map do |acct|
           ig_account = InstagramAccount.find_or_initialize_by(ig_business_account_id: acct[:ig_business_account_id])
+          # Page tokens obtained via a long-lived user token are non-expiring
           ig_account.assign_attributes(
             username: acct[:username],
             profile_picture_url: acct[:profile_picture_url],
@@ -63,7 +63,7 @@ module Api
             fb_page_id: acct[:fb_page_id],
             fb_user_id: discovery[:fb_user_id],
             fb_access_token: acct[:fb_page_access_token],
-            token_expires_at: Time.current + expires_in.seconds,
+            token_expires_at: nil,
             connection_status: :connected
           )
           ig_account.save!

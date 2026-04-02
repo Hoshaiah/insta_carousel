@@ -18,6 +18,7 @@ export default function CalendarPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('month')
   const [posts, setPosts] = useState<CalendarPost[]>([])
   const [loading, setLoading] = useState(true)
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null)
 
   const fetchPosts = useCallback(async () => {
     setLoading(true)
@@ -143,7 +144,8 @@ export default function CalendarPage() {
               return (
                 <div
                   key={day.toISOString()}
-                  className={`border-b border-r border-zinc-800 p-1.5 ${
+                  onClick={() => setSelectedDay(day)}
+                  className={`border-b border-r border-zinc-800 p-1.5 cursor-pointer hover:bg-zinc-800/50 transition-colors ${
                     viewMode === 'month' ? 'min-h-[100px]' : 'min-h-[160px]'
                   } ${!inMonth ? 'opacity-40' : ''}`}
                 >
@@ -172,6 +174,89 @@ export default function CalendarPage() {
           </div>
         </div>
       )}
+
+      {/* Day View Modal */}
+      {selectedDay && (
+        <DayViewModal
+          day={selectedDay}
+          posts={getPostsForDay(selectedDay)}
+          onClose={() => setSelectedDay(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+function DayViewModal({ day, posts, onClose }: { day: Date; posts: CalendarPost[]; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div
+        className="relative max-w-md w-full bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl animate-fade-in-up max-h-[80vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+          <h2 className="font-display text-lg font-bold text-zinc-100">
+            {format(day, 'EEEE, MMMM d, yyyy')}
+          </h2>
+          <button
+            onClick={onClose}
+            className="text-zinc-500 hover:text-zinc-300 transition-colors p-1 rounded-lg hover:bg-zinc-800"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Post list */}
+        <div className="overflow-y-auto flex-1 p-3">
+          {posts.length === 0 ? (
+            <div className="py-10 text-center">
+              <div className="text-zinc-600 text-sm">No posts scheduled</div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {posts.map((post) => {
+                const time = post.scheduled_at || post.published_at
+                return (
+                  <div key={post.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-zinc-800/60 hover:bg-zinc-800 transition-colors">
+                    {post.cover_image_url ? (
+                      <img
+                        src={post.cover_image_url}
+                        alt=""
+                        className="w-10 h-10 rounded object-cover flex-shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded bg-zinc-700 flex items-center justify-center flex-shrink-0">
+                        <svg className="w-5 h-5 text-zinc-500" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Z" />
+                        </svg>
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-zinc-200 font-medium truncate">
+                          {post.title || 'Untitled'}
+                        </span>
+                        <StatusBadge status={post.status} />
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-500">
+                        <span className="font-mono-data">
+                          {time ? format(new Date(time), 'h:mm a').toLowerCase() : '--'}
+                        </span>
+                        <span>@{post.account_username}</span>
+                        <span>{post.slide_count} slide{post.slide_count !== 1 ? 's' : ''}</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
