@@ -39,7 +39,7 @@ gem "image_processing", "~> 1.2"
 # Background jobs
 gem "connection_pool", "~> 2.4"
 gem "sidekiq", "~> 7.3"
-gem "sidekiq-scheduler", "~> 5.0"
+gem "sidekiq-scheduler", "~> 6.0"
 
 # Instagram / Facebook Graph API
 gem "httparty"
