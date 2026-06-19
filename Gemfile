@@ -34,7 +34,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 # Background jobs
 gem "connection_pool", "~> 2.4"
